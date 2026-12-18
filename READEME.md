@@ -3,6 +3,14 @@
 
 ## Installation of Dev Environment
 First, one must clone the repo:
+```bash
+git clone https://github.com/TechNerd64/MaskMe.git
+```
+Next, you must "cd"/navigate into the dev directory
+```bash
+cd MaskMe
+```
+Or, just double click on the folder and open in VSCode (or your IDE of choice)
 
 ## Running Compiled Release
 

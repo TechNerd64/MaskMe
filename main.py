@@ -1,7 +1,11 @@
 import cv2
+import pathlib as Path
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
 
 def blur_faces(input_path, output_path):
-    image = cv2.imread(input_path)
+    image = cv2.imread(str(input_path))
 
     if image is None:
         raise FileNotFoundError(f"Could not load {input_path}")
