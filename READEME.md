@@ -1,6 +1,10 @@
 # MaskMe
 *MaskMe* is a python utility meant to make the obfuscation of people's faces, license plates, etc. more seamless and automated.
 
+## Features:
+- Image & Video Processing
+- Obfusication of Faces, License Plates, and more
+
 ## Installation of Dev Environment
 First, one must clone the repo:
 ```bash
