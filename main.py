@@ -29,7 +29,7 @@ def blur_faces(input_path, output_path):
 
     # Blur Found Faces
     for face in faces:
-        x, y, w, h = face[:4].astype(int)
+        x, y, w, h = face[:4].astype(int) # type: ignore
         x1 = max(0, x - int(w * 0.10))
         y1 = max(0, y - int(h * 0.10))
         x2 = min(width, x + w + int(w * 0.10))
