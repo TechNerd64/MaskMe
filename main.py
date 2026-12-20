@@ -1,5 +1,5 @@
 import cv2
-import pathlib as Path
+from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
@@ -10,26 +10,48 @@ def blur_faces(input_path, output_path):
     if image is None:
         raise FileNotFoundError(f"Could not load {input_path}")
 
-    face_model = cv2.CascadeClassifier( cv2.data.haarcascades + "haarcascade_frontalface_default.xml") # type: ignore
-    if face_model.empty():
-        raise RuntimeError("face model could not be found")
+    height, width = image.shape[:2]
 
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    gray = cv2.equalizeHist(gray)
-    faces = face_model.detectMultiScale(gray, scaleFactor=1.15, minNeighbors=3, minSize=(20, 20))
+    # Detect Faces
+    detector = cv2.FaceDetectorYN.create(
+        str(MODEL_PATH),
+        "",
+        (width, height),
+        0.6,
+        0.3,
+        5000
+    )
+    retval, faces = detector.detect(image)
 
-    print(f"Detected {len(faces)} faces")
+    if faces is None:
+        faces = []
+    print(f"Detected {len(faces)} faces!")
 
-    for (x, y, w, h) in faces:
-        face = image[y:y+h, x:x+w]
-        blurred = cv2.GaussianBlur(face, (99, 99), 30)
-        image[y:y+h, x:x+w] = blurred
+    # Blur Found Faces
+    for face in faces:
+        x, y, w, h = face[:4].astype(int)
+        x1 = max(0, x - int(w * 0.10))
+        y1 = max(0, y - int(h * 0.10))
+        x2 = min(width, x + w + int(w * 0.10))
+        y2 = min(height, y + h + int(h * 0.10))
+        region = image[y1:y2, x1:x2]
 
-    if not cv2.imwrite(output_path, image):
-        raise RuntimeError("Could not save output image")
+        blurred = cv2.GaussianBlur(
+            region,
+            (99, 99),
+            30
+        )
+
+        image[y1:y2, x1:x2] = blurred
+
+    if not cv2.imwrite(str(output_path), image):
+        raise RuntimeError("Could not save output")
+
 
     return len(faces)
 
 if __name__ == "__main__":
-    count = blur_faces("input.jpg", "output.jpg")
+    count = blur_faces(
+        BASE_DIR / "input.jpg",
+        BASE_DIR / "output.jpg")
     print(f"Finished! Blurred {count} faces.")
