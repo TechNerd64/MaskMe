@@ -2,11 +2,8 @@ import cv2
 import math
 import numpy as np
 
-def blur_faces(input_path, output_path, model_path):
-    image = cv2.imread(str(input_path))
-
-    if image is None:
-        raise FileNotFoundError(f"Could not load {input_path}")
+def blur_faces(input_image, model_path):
+    image = input_image
 
     height, width = image.shape[:2]
 
@@ -118,10 +115,6 @@ def blur_faces(input_path, output_path, model_path):
         )
 
         image[y1:y2, x1:x2] = blended.astype(np.uint8)
-        
-
-    if not cv2.imwrite(str(output_path), image):
-        raise RuntimeError("Could not save output")
 
 
-    return len(faces)
+    return len(faces), image
