@@ -6,7 +6,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
 
-def blur_faces(input_path, output_path):
+def blur_faces(input_path, output_path, model_path):
     image = cv2.imread(str(input_path))
 
     if image is None:
@@ -16,7 +16,7 @@ def blur_faces(input_path, output_path):
 
     # Detect Faces
     detector = cv2.FaceDetectorYN.create(
-        str(MODEL_PATH),
+        str(model_path),
         "",
         (width, height),
         0.6,
@@ -133,5 +133,6 @@ def blur_faces(input_path, output_path):
 if __name__ == "__main__":
     count = blur_faces(
         BASE_DIR / "input.jpg",
-        BASE_DIR / "output.jpg")
+        BASE_DIR / "output.jpg",
+        MODEL_PATH)
     print(f"Finished! Blurred {count} faces.")
