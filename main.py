@@ -88,8 +88,27 @@ def blur_faces(input_path, output_path):
         )
 
         # Blur image region
-        blurred = cv2.GaussianBlur(
+        region_height, region_width = region.shape[:2]
+
+        pixel_size = 15
+
+        # Pixelise Face Before Blur
+        small = cv2.resize(
             region,
+            (
+                max(1, region_width // pixel_size),
+                max(1, region_height // pixel_size)
+            ),
+            interpolation=cv2.INTER_LINEAR
+        )
+        pixelated = cv2.resize(
+            small,
+            (region_width, region_height),
+            interpolation=cv2.INTER_NEAREST
+        )
+
+        blurred = cv2.GaussianBlur(
+            pixelated,
             (99, 99),
             30
         )
