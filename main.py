@@ -10,6 +10,7 @@ from compute import blur_faces
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
 
+# Basic Image Processing
 def process_image(image_path):
     image = cv2.imread(str(image_path))
     
@@ -18,6 +19,12 @@ def process_image(image_path):
     count, out_image = blur_faces(image, MODEL_PATH)
     return count, out_image
 
+
+
+
+
+
+# Main Loop
 if __name__ == "__main__":
     if (len(sys.argv) < 2):
         print("Usage: python main.py <file_type> <added_tags>")
@@ -37,5 +44,11 @@ if __name__ == "__main__":
         if not cv2.imwrite(str("output.jpg"), output_image):
             raise RuntimeError("Could not save output")
         print(f"Detected {count} faces")
+    elif "--video" in mode or "--vid" in mode:
+        if not filename.lower().endswith((".mp4", ".mov")):
+                    print("Error: invalid or missing image filename")
+                    sys.exit(1)
+
+        
     else:
         print("Error: unknown flag detected")
