@@ -21,9 +21,6 @@ def process_image(image_path):
 
 
 
-
-
-
 # Main Loop
 if __name__ == "__main__":
     if (len(sys.argv) < 2):
