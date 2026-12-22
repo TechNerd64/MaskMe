@@ -19,6 +19,15 @@ cd MaskMe
 Or, just double click on the folder and open in VSCode (or your IDE of choice)
 
 ## Running Compiled Release
+TODO
+
+
+## Why did I make this?
+### Short answer: 
+cause I'm building for Phantom :P
+
+### Long Answer:
+Youtubers and other content creators have to blur and obscure children and adults faces to protect their liknesses, but this can be a tedious process for and editor, so *MaskMe* hopes to fix that.  *MaskMe* automates the detection and obfuscation of people's likenesses.  Additionally, I disagree with the idea mass surveillance like Flock, so I wanted to make a program that does the opposite of survey -> anonymises.
 
 ## Credits:
 *MaskMe* uses the OpenCV AI system to detect objects and generate specific object "landmarks".
