@@ -2,20 +2,30 @@ import cv2
 import math
 import numpy as np
 
-def blur_faces(input_image, model_path):
+detector = None
+
+def initialize_detector(model_path):
+    global detector
+    detector = cv2.FaceDetectorYN.create(
+            str(model_path),
+            "",
+            (320, 320),
+            0.6,
+            0.3,
+            5000
+        )
+
+def blur_faces(input_image):
+    global detector
     image = input_image
 
     height, width = image.shape[:2]
 
     # Detect Faces
-    detector = cv2.FaceDetectorYN.create(
-        str(model_path),
-        "",
-        (width, height),
-        0.6,
-        0.3,
-        5000
-    )
+    if detector is None:
+        raise RuntimeError("Detector has not been initialized")
+
+    detector.setInputSize((width, height))
     retval, faces = detector.detect(image)
 
     if faces is None:

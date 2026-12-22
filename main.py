@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 
 # Local Imports
-from compute import blur_faces
+from compute import blur_faces, initialize_detector
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
@@ -16,7 +16,7 @@ def process_image(image_path):
     
     if image is None:
         raise FileNotFoundError(f"Could not load {image_path}")
-    count, out_image = blur_faces(image, MODEL_PATH)
+    count, out_image = blur_faces(image)
     return count, out_image
 
 
@@ -34,6 +34,8 @@ if __name__ == "__main__":
         flags = sys.argv[2:]
         filename = str(sys.argv[-1])
         print(f"Mode: '{mode}'  Flag: '{flags}' File: '{filename}'")
+        initialize_detector(MODEL_PATH)
+
 
     if "--image" in mode or "--img" in mode:
         if not filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
