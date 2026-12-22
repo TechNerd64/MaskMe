@@ -24,10 +24,18 @@ if __name__ == "__main__":
         sys.exit(1)
     else:
         mode = str(sys.argv[1])
-        flag = sys.argv[2:]
-        print(f"Mode: '{mode}'  Flag: '{flag}'")
+        flags = sys.argv[2:]
+        filename = str(sys.argv[-1])
+        print(f"Mode: '{mode}'  Flag: '{flags}' File: '{filename}'")
 
-    count, output_image = process_image(BASE_DIR / "input.jpg")
-    if not cv2.imwrite(str("output.jpg"), output_image):
-        raise RuntimeError("Could not save output")
-    print(f"Detected {count} faces")
+    if "--image" in mode or "--img" in mode:
+        if not filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+            print("Error: invalid or missing image filename")
+            sys.exit(1)
+
+        count, output_image = process_image(BASE_DIR / filename)
+        if not cv2.imwrite(str("output.jpg"), output_image):
+            raise RuntimeError("Could not save output")
+        print(f"Detected {count} faces")
+    else:
+        print("Error: unknown flag detected")
