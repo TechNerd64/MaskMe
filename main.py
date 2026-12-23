@@ -23,7 +23,7 @@ def process_image(image_path):
     return count, out_image
 
 # Basic Video Processing
-def process_video(video_path):
+def process_video(video_path, flags):
     cap = cv2.VideoCapture(str(video_path))
 
     if not cap.isOpened():
@@ -68,6 +68,11 @@ def process_video(video_path):
                 "Processing",
                 total=total_frames
             )
+            if "--fast" in flags:
+                downscale_rate = 2
+            else:
+                downscale_rate = 1
+            print(f"downscale_rate == {downscale_rate}")
 
             while True:
                 ret, frame = cap.read()
@@ -78,7 +83,7 @@ def process_video(video_path):
 
                 small_frame = cv2.resize(
                     frame,
-                    (original_width // 2, original_height // 2),
+                    (original_width // downscale_rate, original_height // downscale_rate),
                     interpolation=cv2.INTER_AREA
                 )
                 
@@ -155,7 +160,7 @@ if __name__ == "__main__":
                     print("Error: invalid or missing image filename")
                     sys.exit(1)
 
-        process_video(filename)
+        process_video(filename, flags)
 
         
     else:
