@@ -104,6 +104,7 @@ def process_video(video_path, flags):
         writer.release()
 
     temp_output_path = BASE_DIR / "temp_output.mp4"
+    print("Processing Audio Stream with FFmpeg")
     subprocess.run([
         "ffmpeg",
         "-y",
