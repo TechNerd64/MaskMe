@@ -1,5 +1,6 @@
 # Library Imports
 import cv2
+import subprocess
 import sys
 import numpy as np
 from pathlib import Path
@@ -97,6 +98,24 @@ def process_video(video_path):
     finally:
         cap.release()
         writer.release()
+
+    temp_output_path = BASE_DIR / "temp_output.mp4"
+    subprocess.run([
+        "ffmpeg",
+        "-y",
+        "-i", str(output_path),
+        "-i", str(video_path),
+        "-map", "0:v:0",
+        "-map", "1:a?",
+        "-c:v", "libx264",
+        "-preset", "veryfast",
+        "-crf", "20",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        "-shortest",
+        str(temp_output_path)
+    ], check=True)
+    temp_output_path.replace(output_path)
 
     print(f"Processed {frame_count} frames")
     print(f"Detected and blurred {total_faces} total faces across all frames")
