@@ -3,6 +3,8 @@ import cv2
 import sys
 import numpy as np
 from pathlib import Path
+from rich.progress import Progress, BarColumn, TextColumn, TimeElapsedColumn, TimeRemainingColumn, MofNCompleteColumn
+
 
 # Local Imports
 from compute import blur_faces, initialize_detector
@@ -34,10 +36,11 @@ def process_video(video_path):
     fps = cap.get(cv2.CAP_PROP_FPS)
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
     # Create output ahead of time
     output_path = BASE_DIR / "output.mp4"
-    codec = cv2.VideoWriter_fourcc(*"mp4v")
+    codec = cv2.VideoWriter_fourcc(*"mp4v") # type: ignore
     writer = cv2.VideoWriter(
         str(output_path),
         codec,
@@ -50,19 +53,33 @@ def process_video(video_path):
         raise RuntimeError("Could not create output video!  Processing stopped!")
 
     try:
-        while True:
-            ret, frame = cap.read()
-            if not ret:
-                break
+        with Progress(
+            TextColumn("[bold cyan]Processing Video"),
+            BarColumn(),
+            MofNCompleteColumn(),
+            TextColumn("•"),
+            TimeElapsedColumn(),
+            TextColumn("•"),
+            TimeRemainingColumn()
+        ) as progress:
 
-            count, output_frame = blur_faces(frame)
+            task = progress.add_task(
+                "Processing",
+                total=total_frames
+            )
 
-            writer.write(output_frame)
+            while True:
+                ret, frame = cap.read()
+                if not ret:
+                    break
 
-            total_faces += count
-            frame_count += 1
-            if frame_count % 30 == 0:
-                print(f"Processed {frame_count} frames")
+                count, output_frame = blur_faces(frame)
+
+                writer.write(output_frame)
+
+                total_faces += count
+                frame_count += 1
+                progress.update(task, advance=1)
 
     finally:
         cap.release()
