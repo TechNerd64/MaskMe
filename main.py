@@ -73,7 +73,20 @@ def process_video(video_path):
                 if not ret:
                     break
 
-                count, output_frame = blur_faces(frame)
+                original_height, original_width = frame.shape[:2]
+
+                small_frame = cv2.resize(
+                    frame,
+                    (original_width // 2, original_height // 2),
+                    interpolation=cv2.INTER_AREA
+                )
+                
+                count, output_frame = blur_faces(small_frame)
+                output_frame = cv2.resize(
+                    output_frame,
+                    (original_width, original_height),
+                    interpolation=cv2.INTER_LINEAR
+                )
 
                 writer.write(output_frame)
 
