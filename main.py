@@ -26,9 +26,29 @@ def process_video(video_path):
     if not cap.isOpened():
         raise FileNotFoundError(f"Could not open video: {video_path}")
 
-    frames = []
+    # Data points
+    frame_count = 0
     total_faces = 0
-     
+
+    # Video Metadata
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+    # Create output ahead of time
+    output_path = BASE_DIR / "output.mp4"
+    codec = cv2.VideoWriter_fourcc(*"mp4v")
+    writer = cv2.VideoWriter(
+        str(output_path),
+        codec,
+        fps,
+        (width, height)
+    )
+
+    if not writer.isOpened():
+        cap.release()
+        raise RuntimeError("Could not create output video!  Processing stopped!")
+
     try:
         while True:
             ret, frame = cap.read()
@@ -37,12 +57,22 @@ def process_video(video_path):
 
             count, output_frame = blur_faces(frame)
 
-            frames.append(output_frame)
+            writer.write(output_frame)
+
             total_faces += count
+            frame_count += 1
+            if frame_count % 30 == 0:
+                print(f"Processed {frame_count} frames")
+
     finally:
         cap.release()
+        writer.release()
 
-    return total_faces, frames
+    print(f"Processed {frame_count} frames")
+    print(f"Detected and blurred {total_faces} total faces across all frames")
+    print(f"Saved output to {output_path}")
+
+    return total_faces
 
 
 # Main Loop

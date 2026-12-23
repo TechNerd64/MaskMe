@@ -30,7 +30,6 @@ def blur_faces(input_image):
 
     if faces is None:
         faces = []
-    print(f"Detected {len(faces)} faces!")
 
     # Blur Found Faces
     for face in faces:
