@@ -72,7 +72,6 @@ def process_video(video_path, flags):
                 downscale_rate = 2
             else:
                 downscale_rate = 1
-            print(f"downscale_rate == {downscale_rate}")
 
             while True:
                 ret, frame = cap.read()
