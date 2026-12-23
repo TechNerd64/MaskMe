@@ -113,6 +113,8 @@ def process_video(video_path):
         "-c:a", "aac",
         "-b:a", "192k",
         "-shortest",
+        "-loglevel", "error",
+        "-hide_banner",
         str(temp_output_path)
     ], check=True)
     temp_output_path.replace(output_path)
