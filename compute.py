@@ -3,9 +3,10 @@ import math
 import numpy as np
 
 detector = None
+license_detector = None
 
-def initialize_detector(model_path):
-    global detector
+def initialize_detector(model_path, license_model):
+    global detector, license_detector
     detector = cv2.FaceDetectorYN.create(
             str(model_path),
             "",
@@ -14,6 +15,10 @@ def initialize_detector(model_path):
             0.3,
             5000
         )
+
+    license_detector = cv2.dnn.readNetFromONNX(
+        str(license_model)
+    )
 
 def blur_faces(input_image):
     global detector

@@ -12,6 +12,7 @@ from compute import blur_faces, initialize_detector
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
+LICENSE_MODEL_PATH = BASE_DIR / "models" / "license_plate_detector.onnx"
 
 # Basic Image Processing
 def process_image(image_path):
@@ -70,6 +71,8 @@ def process_video(video_path, flags):
             )
             if "--fast" in flags:
                 downscale_rate = 2
+            if "--fastest" in flags:
+                downscale_rate = 3
             else:
                 downscale_rate = 1
 
@@ -142,7 +145,7 @@ if __name__ == "__main__":
         flags = sys.argv[2:]
         filename = str(sys.argv[-1])
         print(f"Mode: '{mode}'  Flag: '{flags}' File: '{filename}'")
-        initialize_detector(MODEL_PATH)
+        initialize_detector(MODEL_PATH, LICENSE_MODEL_PATH)
 
 
     if "--image" in mode or "--img" in mode:

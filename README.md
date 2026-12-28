@@ -15,9 +15,10 @@ Modes:
 "--video" or "--vid" - for video processing
 
 Flags:
-"--fast" - downscales videos* to make processing twice as fast
+"--fast" - downscales videos 2x to make processing twice as fast
+"--fastest" - downscales videos 3x to make processing 3x faster
 ```
-*downscaling half the videos resoloution; by defualt, zero downscaling is applied without explicetly including a flag
+
 
 ## Installation of Dev Environment
 First, one must clone the repo:
