@@ -134,8 +134,10 @@ def blur_faces(input_image):
     return len(faces), image
 
 
+
 def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
     global license_detector
+
     if license_detector is None:
         raise RuntimeError("License plate detector model has not been initialized")
 
@@ -143,7 +145,7 @@ def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
         raise ValueError("Invalid image")
 
     output_image = image.copy()
-    height, width = image.shapoe[:2]
+    height, width = image.shape[:2]
 
     scale = min(input_size / width, input_size / height)
 
@@ -156,7 +158,7 @@ def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
         interpolation=cv2.INTER_LINEAR
     )
 
-    ## Pad image
+    # Pad image
     padx = (input_size - new_width) // 2
     pady = (input_size - new_height) // 2
 
@@ -167,10 +169,10 @@ def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
         padx,
         input_size - new_width - padx,
         cv2.BORDER_CONSTANT,
-        value=(144, 144, 144)
+        value=(114, 114, 114)
     )
 
-    ## Actually run YOLO (converted to ONNX) model
+    # Run YOLO ONNX model
     blob = cv2.dnn.blobFromImage(
         padded,
         scalefactor=1 / 255.0,
@@ -189,12 +191,13 @@ def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
     if predictions.shape[0] < predictions.shape[1]:
         predictions = predictions.T
 
-    # Extract bounding boxed of detected license plates for processing
+    # Extract bounding boxes
     boxes = []
     confidences = []
 
     for prediction in predictions:
-        confidence = float(np.max(predictions[4:]))
+        confidence = float(np.max(prediction[4:]))
+
         if confidence < confidence_threshold:
             continue
 
@@ -205,14 +208,45 @@ def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
         x2 = center_x + box_width / 2
         y2 = center_y + box_height / 2
 
-        # Remove image padding and restore original coordinates
+        # Restore original image coordinates
         x1 = int((x1 - padx) / scale)
         y1 = int((y1 - pady) / scale)
         x2 = int((x2 - padx) / scale)
         y2 = int((y2 - pady) / scale)
 
-        # Clamp Coordinates
+        # Clamp coordinates
         x1 = max(0, min(x1, width))
         y1 = max(0, min(y1, height))
         x2 = max(0, min(x2, width))
         y2 = max(0, min(y2, height))
+
+        box_width = x2 - x1
+        box_height = y2 - y1
+
+        if box_width <= 0 or box_height <= 0:
+            continue
+
+        boxes.append([x1, y1, box_width, box_height])
+        confidences.append(confidence)
+
+    # Non-maximum suppression
+    indices = cv2.dnn.NMSBoxes(
+        boxes,
+        confidences,
+        confidence_threshold,
+        0.45
+    )
+
+    count = 0
+
+    if len(indices) > 0:
+        for index in np.array(indices).flatten():
+            x, y, w, h = boxes[index]
+
+            region = output_image[y:y+h, x:x+w]
+            blurred = cv2.GaussianBlur(region, (31, 31), 0)
+
+            output_image[y:y+h, x:x+w] = blurred
+            count += 1
+
+    return count, output_image

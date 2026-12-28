@@ -8,7 +8,7 @@ from rich.progress import Progress, BarColumn, TextColumn, TimeElapsedColumn, Ti
 
 
 # Local Imports
-from compute import blur_faces, initialize_detector
+from compute import blur_faces, initialize_detector, license_plate_blur
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
@@ -21,7 +21,8 @@ def process_image(image_path):
     if image is None:
         raise FileNotFoundError(f"Could not load {image_path}")
     count, out_image = blur_faces(image)
-    return count, out_image
+    license_count, final_img = license_plate_blur(out_image)
+    return count, final_img
 
 # Basic Video Processing
 def process_video(video_path, flags):
@@ -89,9 +90,10 @@ def process_video(video_path, flags):
                     interpolation=cv2.INTER_AREA
                 )
                 
-                count, output_frame = blur_faces(small_frame)
+                count, blurred_frame = blur_faces(small_frame)
+                license_count, output_image = license_plate_blur(blurred_frame)
                 output_frame = cv2.resize(
-                    output_frame,
+                    output_image,
                     (original_width, original_height),
                     interpolation=cv2.INTER_LINEAR
                 )
