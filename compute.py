@@ -132,3 +132,87 @@ def blur_faces(input_image):
 
 
     return len(faces), image
+
+
+def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
+    global license_detector
+    if license_detector is None:
+        raise RuntimeError("License plate detector model has not been initialized")
+
+    if image is None or image.size == 0:
+        raise ValueError("Invalid image")
+
+    output_image = image.copy()
+    height, width = image.shapoe[:2]
+
+    scale = min(input_size / width, input_size / height)
+
+    new_width = int(round(width * scale))
+    new_height = int(round(height * scale))
+
+    resized = cv2.resize(
+        image,
+        (new_width, new_height),
+        interpolation=cv2.INTER_LINEAR
+    )
+
+    ## Pad image
+    padx = (input_size - new_width) // 2
+    pady = (input_size - new_height) // 2
+
+    padded = cv2.copyMakeBorder(
+        resized,
+        pady,
+        input_size - new_height - pady,
+        padx,
+        input_size - new_width - padx,
+        cv2.BORDER_CONSTANT,
+        value=(144, 144, 144)
+    )
+
+    ## Actually run YOLO (converted to ONNX) model
+    blob = cv2.dnn.blobFromImage(
+        padded,
+        scalefactor=1 / 255.0,
+        size=(input_size, input_size),
+        swapRB=True,
+        crop=False
+    )
+
+    license_detector.setInput(blob)
+    predictions = license_detector.forward()
+    predictions = np.squeeze(predictions)
+
+    if predictions.ndim != 2:
+        raise ValueError(f"Unexpected YOLO output shape: {predictions.shape}")
+
+    if predictions.shape[0] < predictions.shape[1]:
+        predictions = predictions.T
+
+    # Extract bounding boxed of detected license plates for processing
+    boxes = []
+    confidences = []
+
+    for prediction in predictions:
+        confidence = float(np.max(predictions[4:]))
+        if confidence < confidence_threshold:
+            continue
+
+        center_x, center_y, box_width, box_height = prediction[:4]
+
+        x1 = center_x - box_width / 2
+        y1 = center_y - box_height / 2
+        x2 = center_x + box_width / 2
+        y2 = center_y + box_height / 2
+
+        # Remove image padding and restore original coordinates
+        x1 = int((x1 - padx) / scale)
+        y1 = int((y1 - pady) / scale)
+        x2 = int((x2 - padx) / scale)
+        y2 = int((y2 - pady) / scale)
+
+        # Clamp Coordinates
+        x1 = max(0, min(x1, width))
+        y1 = max(0, min(y1, height))
+        x2 = max(0, min(x2, width))
+        y2 = max(0, min(y2, height))
