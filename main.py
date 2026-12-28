@@ -72,7 +72,7 @@ def process_video(video_path, flags):
             )
             if "--fast" in flags:
                 downscale_rate = 2
-            if "--fastest" in flags:
+            elif "--fastest" in flags:
                 downscale_rate = 3
             else:
                 downscale_rate = 1
