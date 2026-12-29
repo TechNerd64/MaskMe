@@ -1,6 +1,7 @@
 # Personally Added
 *.jpg
 *.mp4
+tests/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

@@ -20,6 +20,16 @@ def initialize_detector(model_path, license_model):
         str(license_model)
     )
 
+
+def get_blur_kerns(width, height, strength=0.4):
+    size = int(min(width, height) * strength)
+    size = max(3, size)
+    if size % 2 == 0:
+        size += 1
+
+    return size
+
+
 def blur_faces(input_image):
     global detector
     image = input_image
@@ -97,7 +107,7 @@ def blur_faces(input_image):
         # Blur image region
         region_height, region_width = region.shape[:2]
 
-        pixel_size = 15
+        pixel_size = max(1, min(region_width, region_height) // 8)
 
         # Pixelise Face Before Blur
         small = cv2.resize(
@@ -114,10 +124,11 @@ def blur_faces(input_image):
             interpolation=cv2.INTER_NEAREST
         )
 
+        blur_kernal = get_blur_kerns(region_width, region_height, 1)
         blurred = cv2.GaussianBlur(
             pixelated,
-            (99, 99),
-            30
+            (blur_kernal, blur_kernal),
+            0
         )
 
         alpha = mask.astype(np.float32) / 255.0
@@ -244,7 +255,8 @@ def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
             x, y, w, h = boxes[index]
 
             region = output_image[y:y+h, x:x+w]
-            blurred = cv2.GaussianBlur(region, (31, 31), 0)
+            blur_kernal = get_blur_kerns(w, h, 1)
+            blurred = cv2.GaussianBlur(region, (blur_kernal, blur_kernal), 0)
 
             output_image[y:y+h, x:x+w] = blurred
             count += 1

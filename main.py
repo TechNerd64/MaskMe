@@ -13,6 +13,7 @@ from compute import blur_faces, initialize_detector, license_plate_blur
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "face_detection_yunet_2023mar.onnx"
 LICENSE_MODEL_PATH = BASE_DIR / "models" / "license_plate_detector.onnx"
+cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)
 
 # Basic Image Processing
 def process_image(image_path):
@@ -162,10 +163,10 @@ if __name__ == "__main__":
 
     elif "--video" in mode or "--vid" in mode:
         if not filename.lower().endswith((".mp4", ".mov")):
-                    print("Error: invalid or missing image filename")
-                    sys.exit(1)
+                print("Error: invalid or missing image filename")
+                sys.exit(1)
 
-        process_video(filename, flags)
+        process_video(BASE_DIR / filename, flags)
 
         
     else:
