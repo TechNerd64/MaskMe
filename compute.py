@@ -146,7 +146,7 @@ def blur_faces(input_image):
 
 
 
-def license_plate_blur(image, input_size=640, confidence_threshold=0.35):
+def license_plate_blur(image, input_size=640, confidence_threshold=0.2):
     global license_detector
 
     if license_detector is None:
