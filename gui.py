@@ -11,7 +11,7 @@ class MaskMeApp(ctk.CTk):
 
         # Window
         self.title("MaskMe")
-        self.geometry("600x400")
+        self.geometry("1000x650")
         self.minsize(600, 400)
 
         # Grid configuration
@@ -44,7 +44,7 @@ class MaskMeApp(ctk.CTk):
                 anchor="w",
                 height=42,
                 corner_radius=8,
-                fg_color="#transparent",
+                fg_color="transparent",
                 hover_color="#0a2a6e",
                 command=lambda p=page: self.show_page(p)
             )
@@ -57,8 +57,68 @@ class MaskMeApp(ctk.CTk):
 
     def show_page(self, page_name):
         # Clear old content
+        for widget in self.main_content.winfo_children():
+            widget.destroy()
 
-    
+        # Update Button Colors
+        for name, button in self.nav_buttons.items():
+            if name == page_name:
+                button.configure(fg_color="#0a2a6e")
+            else:
+                button.configure(fg_color="transparent")
+
+        # Page Title
+        title = ctk.CTkLabel(self.main_content, text=page_name, font=ctk.CTkFont(size=30, weight="bold"), text_color="#ffffff")
+        title.pack(anchor="w", padx=35, pady=(35, 10))
+
+        # Main Content
+        if page_name == "Home":
+            self.show_home()
+        elif page_name == "Process":
+            self.show_process()
+        elif page_name == "History":
+            self.show_history()
+        elif page_name == "Settings":
+            self.show_settings()
+
+    def show_home(self):
+        home_label = ctk.CTkLabel(self.main_content, text="Welcome to MaskMe!", font=ctk.CTkFont(size=20), text_color="#ffffff")
+        home_label.pack(anchor="w", padx=35, pady=10)
+
+        description = ctk.CTkLabel(
+            self.main_content,
+            text="Protect your privacy by anonymizing faces, license plates, and more.",
+            font=ctk.CTkFont(size=14),
+            text_color="#cccccc",
+            wraplength=500,
+            justify="left"
+        )
+        description.pack(anchor="w", padx=35, pady=10)
+
+    def show_process(self):
+        label = ctk.CTkLabel(
+            self.main_content,
+            text="Processing interface coming soon.",
+            text_color="#AAAAAA"
+        )
+        label.pack(anchor="w", padx=35, pady=20)
+
+    def show_history(self):
+        label = ctk.CTkLabel(
+            self.main_content,
+            text="Your previous processing jobs will appear here.",
+            text_color="#AAAAAA"
+        )
+        label.pack(anchor="w", padx=35, pady=20)
+
+    def show_settings(self):
+        label = ctk.CTkLabel(
+            self.main_content,
+            text="Application settings will appear here.",
+            text_color="#AAAAAA"
+        )
+        label.pack(anchor="w", padx=35, pady=20)
+
 
 
 if __name__ == "__main__":
