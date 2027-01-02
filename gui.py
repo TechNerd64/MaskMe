@@ -1,4 +1,6 @@
 import customtkinter as ctk
+from tkinter import filedialog
+from pathlib import Path
 
 COLORS = {
     "background": "#171B22",
@@ -159,13 +161,54 @@ class MaskMeApp(ctk.CTk):
         description.pack(anchor="w", padx=35, pady=10)
 
     def show_process(self):
+        self.selected_file = None
 
-        label = ctk.CTkLabel(
+        container = ctk.CTkFrame(
             self.main_content,
-            text="Processing interface coming soon.",
-            text_color=COLORS["secondary_text"]
+            fg_color=COLORS["sidebar"],
+            corner_radius=12
         )
-        label.pack(anchor="w", padx=35, pady=20)
+        container.pack(fill="both", expand=True, padx=35, pady=20)
+
+        heading = ctk.CTkLabel(
+            container,
+            text="Select a file to process",
+            font=ctk.CTkFont(size=18, weight="bold"),
+            text_color=COLORS["text"]
+        )
+        heading.pack(anchor="w", padx=20, pady=(25, 10))
+
+        self.file_label = ctk.CTkLabel(
+            container,
+            text="No file selected.",
+            font=ctk.CTkFont(size=14),
+            text_color=COLORS["muted"]
+        )
+        self.file_label.pack(pady=15)
+
+        browse_button = ctk.CTkButton(
+            container,
+            text="Browse Files",
+            height=40,
+            command=self.select_file,
+            fg_color=COLORS["accent"],
+            hover_color=COLORS["accent_hover"],
+            text_color=COLORS["background"]
+        )
+        browse_button.pack(pady=(10, 25))
+
+        self.process_button = ctk.CTkButton(
+            self.main_content,
+            text="Start Processing",
+            height=45,
+            width=100,
+            state="disabled",
+            fg_color=COLORS["surface"],
+            text_color=COLORS["muted"],
+        )
+        self.process_button.pack(anchor="w", padx=35, pady=10)
+
+        
 
     def show_history(self):
 
