@@ -168,7 +168,7 @@ class MaskMeApp(ctk.CTk):
             fg_color=COLORS["sidebar"],
             corner_radius=12
         )
-        container.pack(fill="both", expand=True, padx=35, pady=20)
+        container.pack(fill="both", expand=False, padx=35, pady=20)
 
         heading = ctk.CTkLabel(
             container,
@@ -208,7 +208,31 @@ class MaskMeApp(ctk.CTk):
         )
         self.process_button.pack(anchor="w", padx=35, pady=10)
 
-        
+    def select_file(self):
+        file_path = filedialog.askopenfilename(
+            title="Select an Image or Video File",
+            filetypes=[("Image and Video Files", "*.jpg *.jpeg *.png *.bmp *.mp4 *.avi *.mov *.mkv")]
+        )
+        if not file_path:
+            return
+
+        self.selected_file = Path(file_path)
+        extension = self.selected_file.suffix.lower()
+        if extension in [".jpg", ".jpeg", ".png", ".bmp", ".webp"]:
+            file_type = "Image"
+        else:
+            file_type = "Video"
+
+        self.file_label.configure(
+            text=f"Selected {file_type}: {self.selected_file.name}",
+            text_color=COLORS["text"]
+        )
+        self.process_button.configure(
+            state="normal",
+            fg_color=COLORS["accent"],
+            hover_color=COLORS["accent_hover"],
+            text_color=COLORS["background"]
+        )
 
     def show_history(self):
 
